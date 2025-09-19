@@ -1,0 +1,9 @@
+:root {
+    --background-principal: #252525;
+    --background-secundario: #363636;
+    --color-texto-primario: #f5f5f5;
+    --color-texto-secundario: #ecf0f1;
+    --color-acento: #3498db;
+    --font-family: 'Roboto', sans-serif;
+    --tamaño-texto: 16px;
+}
