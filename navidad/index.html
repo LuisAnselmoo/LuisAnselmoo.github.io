@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Postal de Navidad — Luis</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="card-wrapper">
+    <section class="card" aria-live="polite">
+      <!-- Árbol de Navidad ilustrado en SVG -->
+      <div class="tree-scene" aria-hidden="true">
+        <svg class="tree-svg" viewBox="0 0 240 250" role="img" aria-label="Árbol de Navidad">
+          <!-- Estrella -->
+          <polygon class="star" points="120,12 130,36 156,38 136,54 142,80 120,66 98,80 104,54 84,38 110,36" />
+          <!-- Tronco -->
+          <rect x="103" y="206" width="34" height="32" rx="5" fill="#6d3b22" />
+          <!-- Capas del árbol -->
+          <polygon points="120,44 58,118 182,118" fill="#1b6b43" />
+          <polygon points="120,86 44,164 196,164" fill="#155937" />
+          <polygon points="120,130 32,210 208,210" fill="#0f472b" />
+          <!-- Esferas animadas -->
+          <circle class="bulb b1" cx="102" cy="102" r="6" fill="#ff4d6d" />
+          <circle class="bulb b2" cx="144" cy="108" r="6" fill="#ffd166" />
+          <circle class="bulb b3" cx="84" cy="150" r="6" fill="#4cc9f0" />
+          <circle class="bulb b4" cx="124" cy="144" r="6" fill="#ff9f1c" />
+          <circle class="bulb b5" cx="162" cy="154" r="6" fill="#ff4d6d" />
+          <circle class="bulb b6" cx="68" cy="194" r="6" fill="#ffd166" />
+          <circle class="bulb b7" cx="116" cy="190" r="6" fill="#4cc9f0" />
+          <circle class="bulb b8" cx="168" cy="196" r="6" fill="#ff758f" />
+        </svg>
+      </div>
+
+      <!-- Vista 1: Pedir nombre -->
+      <div id="form-view" class="view active">
+        <h1>¡Feliz Navidad!</h1>
+        <p class="subtitle">Escribe tu nombre...</p>
+
+        <form id="name-form" autocomplete="off">
+          <label for="name-input" class="sr-only">Tu nombre</label>
+          <input
+            id="name-input"
+            type="text"
+            maxlength="40"
+            placeholder="Escribe tu nombre..."
+            required
+          />
+          <button type="submit" id="accept-btn">Aceptar</button>
+        </form>
+      </div>
+
+      <!-- Vista 2: Mensaje personalizado -->
+      <div id="greeting-view" class="view">
+        <p class="badge">🎄 Felices Fiestas</p>
+        <h1 id="greeting-title">¡Feliz Navidad!</h1>
+        <p id="greeting-message" class="message"></p>
+        <p class="signature">Te desea Luis Anselmo</p>
+        <button type="button" id="reset-btn" class="secondary-btn">Cambiar nombre</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

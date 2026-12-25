@@ -1,0 +1,215 @@
+:root {
+  --bg-top: #091d36;
+  --bg-bottom: #173b56;
+  --card-bg: rgba(13, 27, 42, 0.84);
+  --card-border: rgba(255, 255, 255, 0.18);
+  --text: #f8fafc;
+  --muted: #cbd5e1;
+  --accent: #e63946;
+  --accent-hover: #ff4d5a;
+  --gold: #ffd166;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at top, var(--bg-bottom), var(--bg-top) 75%);
+  overflow-x: hidden;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.tree-scene {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.tree-svg {
+  width: min(210px, 56vw);
+  height: auto;
+  transform-origin: top center;
+  animation: sway 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.8deg); }
+  50% { transform: rotate(1.8deg); }
+}
+
+.star {
+  fill: var(--gold);
+  transform-origin: 120px 46px;
+  animation: pulseStar 2s ease-in-out infinite;
+}
+
+@keyframes pulseStar {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--gold)); }
+  50% { transform: scale(1.14); filter: drop-shadow(0 0 14px var(--gold)); }
+}
+
+.bulb {
+  animation: blinkBulb 1.6s ease-in-out infinite alternate;
+}
+.b2 { animation-delay: 0.25s; }
+.b3 { animation-delay: 0.5s; }
+.b4 { animation-delay: 0.75s; }
+.b5 { animation-delay: 1s; }
+.b6 { animation-delay: 1.25s; }
+.b7 { animation-delay: 1.5s; }
+.b8 { animation-delay: 0.4s; }
+
+@keyframes blinkBulb {
+  from { opacity: 0.45; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.15); }
+}
+
+h1 {
+  margin: 4px 0 8px;
+  font-size: clamp(1.75rem, 6vw, 2.2rem);
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input[type="text"] {
+  width: 100%;
+  font-size: 16px; /* Evita zoom automático en iPhone/Safari */
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  outline: none;
+}
+
+input[type="text"]::placeholder {
+  color: rgba(248, 250, 252, 0.6);
+}
+
+input[type="text"]:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.25);
+}
+
+button {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #c1121f);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:hover {
+  filter: brightness(1.06);
+}
+
+.secondary-btn {
+  margin-top: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  font-weight: 600;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.badge {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.18);
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.message {
+  margin: 10px 0 14px;
+  font-size: 1.06rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.signature {
+  margin: 12px 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
