@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Feliz Año Nuevo 2027</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">n
+</head>
+
+<body>
+    <div class="nebula-layer" aria-hidden="true"></div>
+    <div id="sky-flash" aria-hidden="true"></div>
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+    <canvas id="card-sparkle-canvas" aria-hidden="true"></canvas>
+
+    <button id="audio-toggle" type="button"
+        class="audio-fab btn-ghost rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm font-medium backdrop-blur-md"
+        aria-label="Activar o desactivar sonido" title="Sonido">
+        <span id="audio-icon" class="text-base leading-none">🔊</span>
+        <span id="audio-label" class="hidden sm:inline"></span><!-- Sonido  -->
+    </button>
+
+    <section id="entry-screen" class="screen">
+        <div class="glass-panel rounded-3xl p-7 sm:p-10 w-full max-w-md text-center relative overflow-hidden">
+            <p class="text-[11px] sm:text-xs uppercase tracking-[0.35em] text-amber-300/80 mb-3">
+                ✦ Feliz año Nuevo ✦
+            </p>
+            <h1 class="font-display text-4xl sm:text-5xl font-semibold gold-shimmer mb-3">
+                2027
+            </h1>
+            <p class="font-serif-poetic italic text-lg sm:text-xl text-slate-200/85 mb-7 leading-snug">
+                Antes de que termine el Año, déjame dedicarte estas palabras.
+            </p>
+
+            <form id="name-form" class="flex flex-col gap-3.5" autocomplete="off">
+                <label for="name-input" class="sr-only">Escribe tu nombre</label>
+                <input id="name-input" type="text" maxlength="40" placeholder="Escribe tu nombre"
+                    class="name-input w-full rounded-2xl px-5 py-3.5 text-center tracking-wide" required />
+                <button type="submit"
+                    class="btn-gold w-full rounded-2xl py-3.5 font-semibold tracking-wider uppercase text-sm">
+                    Entrar
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section id="transition-screen" class="screen hidden-screen pointer-events-none">
+        <div class="text-center">
+            <p id="transition-caption"
+                class="text-xs sm:text-sm uppercase tracking-[0.4em] text-amber-200/75 mb-4 opacity-0 transition-opacity duration-700">
+                Dejando atrás lo vivido
+            </p>
+            <div id="transition-year"
+                class="year-display font-display text-7xl sm:text-9xl font-bold gold-shimmer tracking-[0.14em]">
+                2026
+            </div>
+        </div>
+    </section>
+
+    <section id="celebration-screen" class="screen hidden-screen pointer-events-none">
+        <div id="greeting-card"
+            class="card-reveal glass-panel rounded-3xl p-6 sm:p-10 w-full max-w-lg text-center mx-auto">
+            <p class="text-[11px] sm:text-xs uppercase tracking-[0.38em] text-amber-300/85 mb-2">
+                ✦ Feliz Año Nuevo ✦
+            </p>
+
+            <h2 class="font-display text-4xl sm:text-5xl font-bold gold-shimmer tracking-[0.12em] mb-1">
+                2027
+            </h2>
+
+            <div class="divider-line w-28 mx-auto my-4"></div>
+
+            <h3 id="recipient-heading" class="font-serif-poetic text-2xl sm:text-3xl font-semibold text-amber-100 mb-3">
+                Querido/a amigo/a,
+            </h3>
+
+            <p id="dedication-message"
+                class="font-serif-poetic text-lg sm:text-[1.32rem] text-slate-100/90 leading-relaxed mb-4 min-h-[7.5rem]">
+                No se trata de prometer un año perfecto, sino de sostener lo que importa:
+                tu palabra, tu criterio y las ganas de seguir construyendo incluso cuando
+                nadie aplaude. Que 2027 te encuentre de pie, con cabeza fría, corazón
+                firme y la certeza de que lo que has resistido también te dio carácter.
+            </p>
+
+            <div class="mb-5">
+                <button id="cycle-message-btn" type="button"
+                    class="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-amber-200/80 hover:text-amber-200 transition-colors px-3 py-1.5 rounded-full border border-amber-400/25 bg-amber-500/5">
+                    <span>↻</span>
+                    <span id="message-counter">Mensaje 1 de 4</span>
+                </button>
+            </div>
+
+            <p class="font-serif-poetic italic text-xl sm:text-2xl text-amber-300 font-semibold mb-7">
+                — Te desea tu amigo Luis Anselmo
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="finale-btn" type="button"
+                    class="btn-gold w-full sm:w-auto rounded-2xl px-6 py-3 text-xs sm:text-sm font-semibold uppercase tracking-wider">
+                    Presiona para lanzar los fuegos artificiales
+                </button>
+                <button id="change-name-btn" type="button"
+                    class="btn-ghost w-full sm:w-auto rounded-2xl px-6 py-3 text-xs sm:text-sm font-medium tracking-wide">
+                    Cambiar nombre
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <p id="tap-hint"
+        class="tap-hint text-[11px] sm:text-xs tracking-[0.2em] uppercase text-amber-100/55 whitespace-nowrap">
+        Toca el cielo para lanzar fuegos artificiales
+    </p>
+
+    <div id="launch-dock" aria-label="Cohetes listos para lanzar"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
