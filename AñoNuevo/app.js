@@ -10,6 +10,7 @@ const launchDock = document.getElementById('launch-dock');
 const entryScreen = document.getElementById('entry-screen');
 const transitionScreen = document.getElementById('transition-screen');
 const celebrationScreen = document.getElementById('celebration-screen');
+const exitScreen = document.getElementById('exit-screen');
 const greetingCard = document.getElementById('greeting-card');
 const tapHint = document.getElementById('tap-hint');
 const skyFlash = document.getElementById('sky-flash');
@@ -24,7 +25,8 @@ const transitionYear = document.getElementById('transition-year');
 const transitionCaption = document.getElementById('transition-caption');
 
 const finaleBtn = document.getElementById('finale-btn');
-const changeNameBtn = document.getElementById('change-name-btn');
+const exitBtn = document.getElementById('exit-btn');
+const reopenBtn = document.getElementById('reopen-btn');
 const audioToggle = document.getElementById('audio-toggle');
 const audioIcon = document.getElementById('audio-icon');
 const audioLabel = document.getElementById('audio-label');
@@ -32,19 +34,12 @@ const audioLabel = document.getElementById('audio-label');
 // Mensajes
 const MOTIVATING_MESSAGES = [
     'Este 2027 no vengo a prometerte, ni a prometerme un año perfecto, sin tropiezos ni días grises. La vida real no funciona así. Vengo a desear que tengamos la calma para aceptar lo que no podemos controlar, la valentía para cambiar lo que sí, y la ternura suficiente para abrazarnos en los días difíciles. ¡Feliz 2027!',
-
     'Si este año que termina te dejó un vacío en la mesa o un silencio difícil de llenar, quiero enviarte un abrazo muy fuerte. Despedir a alguien que amamos es lo más duro que nos toca vivir, y aunque el calendario cambie, el amor y los recuerdos que construyeron no se van a ninguna parte. Que este 2027 te traiga mucha paz en el corazón, consuelo en los días de nostalgia y la certeza de que su luz sigue acompañando tu camino.',
-
     'El año pasado nos demostró que no importa qué tan bien hagamos nuestros planes: los imprevistos siempre llegan. Hubo giros inesperados, pausas obligadas y cambios de rumbo que nadie pidió. Sin embargo, aquí estamos. Que este 2027 nos recuerde que un desvío no es el final del camino, y que siempre tenemos la capacidad de adaptarnos, sacudirnos el polvo y continuar.',
     'Antes de empezar a hacer una lista de nuevos propósitos para el 2027, tómate un minuto para reconocerte todo lo que lograste aguantar en 2026. Superaste días en los que sentías que ya no podías más, resolviste problemas en silencio y saliste adelante. Esa misma fuerza que te trajo hasta aquí es la que te ayudará a seguir creciendo y mejorando este nuevo año. Siéntete muy orgulloso de ti.',
-
     'Deseo que el 2027 te sorprenda con cosas sencillas pero inmensas: cafés que no se enfríen, charlas que te devuelvan el alma al cuerpo, risas que te hagan doler la panza y abrazos que se sientan como casa. Que encuentres belleza en lo cotidiano y que nunca te falten motivos para sonreír. ¡Feliz año nuevo 2027!',
-
     'Sé amable contigo. Estás haciendo lo mejor que puedes con lo que sabes hoy, y eso ya es suficiente para empezar de nuevo.',
-
     'En medio del invierno, por fin aprendí que había en mí un verano invencible. — El verano'
-
-
 ];
 let currentMessageIndex = 0;
 
@@ -71,6 +66,7 @@ let audioCtx = null;
 let soundEnabled = true;
 let ambientGain = null;
 let noiseBufferCache = null;
+
 function updateAudioUI() {
     audioIcon.textContent = soundEnabled ? '🔊' : '🔇';
     audioLabel.textContent = soundEnabled ? 'Sonido on' : 'Sonido';
@@ -89,7 +85,7 @@ function tryStartAudio() {
     if (audioCtx.state === 'suspended') {
         audioCtx.resume().then(() => {
             applyAmbientVolume();
-        }).catch(() => { });
+        }).catch(() => {});
     } else {
         applyAmbientVolume();
     }
@@ -105,6 +101,23 @@ function toggleSound() {
     soundEnabled = !soundEnabled;
     applyAmbientVolume();
     updateAudioUI();
+}
+
+function destroyAudio() {
+    soundEnabled = false;
+    updateAudioUI();
+    if (ambientGain && audioCtx) {
+        try {
+            ambientGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+        } catch (_) {}
+    }
+    if (audioCtx) {
+        const ctxToClose = audioCtx;
+        audioCtx = null;
+        ambientGain = null;
+        noiseBufferCache = null;
+        ctxToClose.close().catch(() => {});
+    }
 }
 
 function getNoiseBuffer() {
@@ -126,7 +139,6 @@ function initAudio() {
     if (!AudioContext) return;
     audioCtx = new AudioContext();
 
-    // Pad ambiental nocturno cálido y con compresor suave para evitar saturación
     const masterComp = audioCtx.createDynamicsCompressor();
     masterComp.threshold.value = -14;
     masterComp.ratio.value = 4;
@@ -136,7 +148,7 @@ function initAudio() {
     ambientGain.gain.value = 0;
     ambientGain.connect(masterComp);
 
-    const freqs = [98, 146.83, 196, 293.66]; // Quinta abierta G/D sobria y cinematográfica
+    const freqs = [98, 146.83, 196, 293.66];
     freqs.forEach((f, idx) => {
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -155,13 +167,11 @@ function initAudio() {
     audioCtx._master = masterComp;
 }
 
-// Silbido / whoosh ascendente del cohete al despegar
 function playRocketLaunch(travelSeconds = 0.72) {
     if (!soundEnabled || !audioCtx) return;
     const now = audioCtx.currentTime;
     const dest = audioCtx._master || audioCtx.destination;
 
-    // Ruido filtrándose con barrido ascendente (whoosh de pólvora)
     const noise = audioCtx.createBufferSource();
     noise.buffer = getNoiseBuffer();
     const bandpass = audioCtx.createBiquadFilter();
@@ -181,7 +191,6 @@ function playRocketLaunch(travelSeconds = 0.72) {
     noise.start(now);
     noise.stop(now + travelSeconds + 0.04);
 
-    // Silbido sutil de cohete
     const whistle = audioCtx.createOscillator();
     whistle.type = 'sine';
     const basePitch = 620 + Math.random() * 260;
@@ -199,13 +208,11 @@ function playRocketLaunch(travelSeconds = 0.72) {
     whistle.stop(now + travelSeconds + 0.04);
 }
 
-// Detonación en el aire: golpe sub-grave + estallido filtrado + chisporroteo (crackle)
 function playFireworkBoom(intensity = 1, delaySeconds = 0) {
     if (!soundEnabled || !audioCtx) return;
     const now = audioCtx.currentTime + Math.max(0, delaySeconds);
     const dest = audioCtx._master || audioCtx.destination;
 
-    // Golpe sub-grave (thump)
     const sub = audioCtx.createOscillator();
     sub.type = 'sine';
     sub.frequency.setValueAtTime(125 * Math.min(1.2, intensity), now);
@@ -220,7 +227,6 @@ function playFireworkBoom(intensity = 1, delaySeconds = 0) {
     sub.start(now);
     sub.stop(now + 0.42);
 
-    // Explosión principal + eco/crackle
     const duration = 0.95;
     const noise = audioCtx.createBufferSource();
     noise.buffer = getNoiseBuffer();
@@ -240,7 +246,6 @@ function playFireworkBoom(intensity = 1, delaySeconds = 0) {
     noise.start(now);
     noise.stop(now + duration + 0.05);
 
-    // Chisporroteo dorado retardado (efecto sauce / glitter)
     const crackle = audioCtx.createBufferSource();
     crackle.buffer = getNoiseBuffer();
     const highpass = audioCtx.createBiquadFilter();
@@ -280,7 +285,6 @@ audioToggle.addEventListener('click', (e) => {
     toggleSound();
 });
 
-// Desbloquear automáticamente el audio en el primer toque/clic si el navegador bloqueó el autoplay
 const unlockAudioOnFirstGesture = () => {
     if (soundEnabled) {
         tryStartAudio();
@@ -308,7 +312,6 @@ const fireworkPalettes = {
 };
 const paletteKeys = Object.keys(fireworkPalettes);
 
-// Variedades de cohetes para la plataforma inferior
 const ROCKET_TYPES = [
     { id: 'gold', color: '#facc15', tip: '#fef08a', pattern: 'chrysanthemum', label: 'Dorado' },
     { id: 'peony', color: '#fb7185', tip: '#ffe4e6', pattern: 'peony', label: 'Rosa' },
@@ -329,7 +332,7 @@ function createRocketSVG(type) {
           <polygon points="18,27 23,35 18,33" fill="${type.tip}" />
           <rect x="11" y="33" width="2" height="10" fill="#cbd5e1" opacity="0.7" />
         </svg>
-      `;
+    `;
 }
 
 function initLaunchDock() {
@@ -367,7 +370,6 @@ function fireFromDockSlot(slotIndex = 0) {
         startX
     });
 
-    // Rellenar la plataforma con un cohete diferente
     setTimeout(() => {
         nextDockTypeIdx = (nextDockTypeIdx + 1) % ROCKET_TYPES.length;
         const newType = ROCKET_TYPES[nextDockTypeIdx];
@@ -385,7 +387,6 @@ function fireFromDockSlot(slotIndex = 0) {
     }, 480);
 }
 
-// Destellos translúcidos encima de la tarjeta que se desvanecen suavemente
 function spawnCardSparkles(color, count = 14) {
     const palette = [color, '#fef08a', '#ffffff'];
     const cardRect = greetingCard.getBoundingClientRect();
@@ -407,7 +408,6 @@ function spawnCardSparkles(color, count = 14) {
     }
 }
 
-// Confeti colorido que cae con vaivén
 function spawnConfetti(amount = 42) {
     const colors = ['#fde047', '#fb7185', '#38bdf8', '#34d399', '#c084fc', '#ffffff'];
     for (let i = 0; i < amount; i++) {
@@ -428,7 +428,6 @@ function spawnConfetti(amount = 42) {
     }
 }
 
-// Globos flotantes suaves
 function spawnBalloons(amount = 6) {
     const colors = ['#fb7185', '#facc15', '#38bdf8', '#c084fc', '#34d399'];
     for (let i = 0; i < amount; i++) {
@@ -456,7 +455,6 @@ function resizeCanvas() {
     frontCanvas.height = Math.floor(height * dpr);
     fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Generar estrellas proporcionales al tamaño de pantalla
     const count = width < 600 ? 70 : 120;
     stars = Array.from({ length: count }, () => ({
         x: Math.random() * width,
@@ -470,7 +468,6 @@ function resizeCanvas() {
 
 window.addEventListener('resize', resizeCanvas);
 
-// Polvo dorado interactivo al mover o tocar el cielo
 function emitCursorDust(x, y, amount = 3) {
     for (let i = 0; i < amount; i++) {
         cursorDust.push({
@@ -486,7 +483,6 @@ function emitCursorDust(x, y, amount = 3) {
     }
 }
 
-// Desintegración en polvo de estrellas al dejar atrás el 2026
 function spawnYearDisintegration() {
     const cx = width * 0.5;
     const cy = height * 0.5;
@@ -507,7 +503,6 @@ function spawnYearDisintegration() {
     }
 }
 
-// Lanzar cohete de fuego artificial hacia (tx, ty) con patrón y audio de ascenso
 function launchFirework(targetX, targetY, options = {}) {
     const pattern = options.pattern || 'peony';
     const heavy = Boolean(options.heavy);
@@ -551,7 +546,6 @@ function triggerMicroShake() {
     celebrationScreen.classList.add('stage-shake');
 }
 
-// Explosión realista con múltiples patrones y onda expansiva dorada
 function explode(x, y, palette, pattern = 'peony', heavy = false) {
     const mobileScale = width < 600 ? 0.68 : 1;
     const intensity = heavy ? 1.32 : 0.95;
@@ -643,7 +637,6 @@ function explode(x, y, palette, pattern = 'peony', heavy = false) {
             });
         }
     } else {
-        // Peony clásica con centro brillante
         const count = Math.round(72 * mobileScale);
         for (let i = 0; i < count; i++) {
             const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
@@ -658,14 +651,12 @@ function launchGrandFinale() {
     finaleLock = true;
     setTimeout(() => { finaleLock = false; }, 1400);
 
-    // Disparar los cohetes visibles desde la plataforma inferior (y se rellenan solos)
     fireFromDockSlot(0);
     setTimeout(() => fireFromDockSlot(2), 200);
     setTimeout(() => fireFromDockSlot(4), 400);
     setTimeout(() => fireFromDockSlot(1), 850);
     setTimeout(() => fireFromDockSlot(3), 1080);
 
-    // Confeti y globos de celebración
     spawnConfetti(55);
     spawnBalloons(6);
 }
@@ -673,7 +664,6 @@ function launchGrandFinale() {
 function drawFrontEffects() {
     fctx.clearRect(0, 0, width, height);
 
-    // Destellos translúcidos encima del mensaje (sin taparlo)
     for (let i = frontFlashes.length - 1; i >= 0; i--) {
         const f = frontFlashes[i];
         f.life -= f.decay;
@@ -697,7 +687,6 @@ function drawFrontEffects() {
         fctx.restore();
     }
 
-    // Confeti cayendo
     for (let i = confetti.length - 1; i >= 0; i--) {
         const c = confetti[i];
         c.wobble += 0.08;
@@ -718,7 +707,6 @@ function drawFrontEffects() {
         fctx.restore();
     }
 
-    // Globos subiendo suavemente
     for (let i = balloons.length - 1; i >= 0; i--) {
         const b = balloons[i];
         b.sway += 0.03;
@@ -730,19 +718,16 @@ function drawFrontEffects() {
         }
         fctx.save();
         fctx.globalAlpha = 0.62;
-        // Hilo
         fctx.strokeStyle = 'rgba(255,255,255,0.45)';
         fctx.lineWidth = 1;
         fctx.beginPath();
         fctx.moveTo(b.x, b.y + b.r * 1.15);
         fctx.lineTo(b.x + Math.sin(b.sway) * 4, b.y + b.r * 1.15 + 26);
         fctx.stroke();
-        // Globo
         fctx.fillStyle = b.color;
         fctx.beginPath();
         fctx.ellipse(b.x, b.y, b.r * 0.85, b.r * 1.1, 0, 0, Math.PI * 2);
         fctx.fill();
-        // Brillo
         fctx.fillStyle = 'rgba(255,255,255,0.45)';
         fctx.beginPath();
         fctx.ellipse(b.x - b.r * 0.3, b.y - b.r * 0.35, b.r * 0.18, b.r * 0.32, -0.35, 0, Math.PI * 2);
@@ -751,13 +736,10 @@ function drawFrontEffects() {
     }
 }
 
-// Bucle principal de animación
 function animate() {
-    // Estela suave en el fondo sin oscurecer del todo la nebulosa
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, width, height);
 
-    // Estrellas del cielo
     for (const s of stars) {
         s.phase += s.speed;
         s.y += s.driftY;
@@ -773,10 +755,8 @@ function animate() {
         ctx.fill();
     }
 
-    // Modo aditivo para brillos luminosos
     ctx.globalCompositeOperation = 'lighter';
 
-    // Polvo dorado del cursor/toque
     for (let i = cursorDust.length - 1; i >= 0; i--) {
         const p = cursorDust[i];
         p.x += p.vx;
@@ -793,7 +773,22 @@ function animate() {
         ctx.fill();
     }
 
-    // Cohetes ascendiendo con estela
+    for (let i = dissolveParticles.length - 1; i >= 0; i--) {
+        const p = dissolveParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+            dissolveParticles.splice(i, 1);
+            continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
     for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.trail.push({ x: r.x, y: r.y });
@@ -802,7 +797,6 @@ function animate() {
         r.x += r.vx;
         r.y += r.vy;
 
-        // Dibujar estela
         for (let t = 0; t < r.trail.length; t++) {
             const pt = r.trail[t];
             ctx.globalAlpha = (t / r.trail.length) * 0.65;
@@ -812,14 +806,12 @@ function animate() {
             ctx.fill();
         }
 
-        // Cabeza del cohete
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Explotar al llegar cerca del objetivo o agotar ascenso
         r.life -= 1;
         if (Math.hypot(r.tx - r.x, r.ty - r.y) < 18 || r.y <= r.ty || r.life <= 0) {
             explode(r.x, r.y, r.palette, r.pattern, r.heavy);
@@ -827,7 +819,6 @@ function animate() {
         }
     }
 
-    // Ondas expansivas doradas de gran final
     for (let i = shockwaves.length - 1; i >= 0; i--) {
         const w = shockwaves[i];
         w.radius += (w.maxRadius - w.radius) * 0.085;
@@ -844,7 +835,6 @@ function animate() {
         ctx.stroke();
     }
 
-    // Chispas de fuegos artificiales con estela
     for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.prevX = s.x;
@@ -886,12 +876,18 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerdown', (e) => {
     emitCursorDust(e.clientX, e.clientY, 8);
     if (inCelebration) {
-        const randomPattern = paletteKeys.length ? ['ring', 'peony', 'willow', 'glitter'][Math.floor(Math.random() * 4)] : 'peony';
+        const randomPattern = ['ring', 'peony', 'willow', 'glitter'][Math.floor(Math.random() * 4)];
         launchFirework(e.clientX, e.clientY, { pattern: randomPattern });
     }
 });
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function setScreenVisible(screenEl, visible) {
+    if (!screenEl) return;
+    screenEl.classList.toggle('hidden-screen', !visible);
+    screenEl.style.pointerEvents = visible ? 'auto' : 'none';
+}
 
 async function startExperience(name) {
     recipientHeading.textContent = `Para ${name},`;
@@ -899,39 +895,34 @@ async function startExperience(name) {
     dedicationMessage.textContent = MOTIVATING_MESSAGES[0];
     messageCounter.textContent = `Mensaje 1 de ${MOTIVATING_MESSAGES.length}`;
 
-    // Ocultar pantalla inicial
-    entryScreen.classList.add('hidden-screen');
+    setScreenVisible(entryScreen, false);
     await wait(650);
 
-    // Mostrar pantalla de transición 2026 -> 2027
     transitionYear.textContent = '2026';
     transitionYear.classList.remove('year-dissolve');
     transitionCaption.textContent = 'Dejando atrás lo vivido';
     transitionCaption.style.opacity = '1';
-    transitionScreen.classList.remove('hidden-screen');
-    playChime(392.0); // Sol
+    setScreenVisible(transitionScreen, true);
+    playChime(392.0);
 
     await wait(1400);
 
-    // Desintegrar 2026 en polvo de estrellas
     transitionYear.classList.add('year-dissolve');
     spawnYearDisintegration();
-    playChime(523.25); // Do
+    playChime(523.25);
     await wait(950);
 
-    // Revelar 2027 luminoso
     transitionCaption.textContent = 'Un nuevo comienzo te espera';
     transitionYear.textContent = '2027';
     transitionYear.classList.remove('year-dissolve');
-    playChime(659.25); // Mi
+    playChime(659.25);
     launchFirework(width * 0.25, height * 0.25);
     launchFirework(width * 0.75, height * 0.25);
 
     await wait(1700);
 
-    // Pasar a la tarjeta final de cristal
-    transitionScreen.classList.add('hidden-screen');
-    celebrationScreen.classList.remove('hidden-screen');
+    setScreenVisible(transitionScreen, false);
+    setScreenVisible(celebrationScreen, true);
     inCelebration = true;
 
     await wait(350);
@@ -941,7 +932,6 @@ async function startExperience(name) {
     launchDock.classList.add('visible');
     launchGrandFinale();
 
-    // Fuegos artificiales ambientales periódicos
     clearInterval(autoFireworkTimer);
     autoFireworkTimer = setInterval(() => {
         if (!inCelebration) return;
@@ -974,22 +964,73 @@ finaleBtn.addEventListener('click', (e) => {
     launchGrandFinale();
 });
 
-changeNameBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
+function exitExperience() {
     inCelebration = false;
     clearInterval(autoFireworkTimer);
+    autoFireworkTimer = null;
+    rockets = [];
+    sparks = [];
+    shockwaves = [];
+    confetti = [];
+    balloons = [];
+    frontFlashes = [];
+    destroyAudio();
+
     greetingCard.classList.remove('visible');
     tapHint.classList.remove('visible');
     launchDock.classList.remove('visible');
-    celebrationScreen.classList.add('hidden-screen');
-    transitionScreen.classList.add('hidden-screen');
-    entryScreen.classList.remove('hidden-screen');
-    nameInput.value = '';
-    setTimeout(() => nameInput.focus(), 500);
+    setScreenVisible(celebrationScreen, false);
+    setScreenVisible(transitionScreen, false);
+    setScreenVisible(entryScreen, false);
+    audioToggle.classList.add('hidden');
+    setScreenVisible(exitScreen, true);
+
+    try {
+        window.open('', '_self');
+        window.close();
+    } catch (_) {}
+}
+
+if (exitBtn) {
+    exitBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exitExperience();
+    });
+}
+
+if (reopenBtn) {
+    reopenBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setScreenVisible(exitScreen, false);
+        setScreenVisible(celebrationScreen, false);
+        setScreenVisible(transitionScreen, false);
+        audioToggle.classList.remove('hidden');
+        setScreenVisible(entryScreen, true);
+        nameInput.value = '';
+        soundEnabled = true;
+        tryStartAudio();
+        setTimeout(() => nameInput.focus(), 300);
+    });
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden && audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
+    } else if (!document.hidden && soundEnabled && audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+    }
 });
 
-// Iniciar al cargar la ventana
+window.addEventListener('pagehide', () => {
+    clearInterval(autoFireworkTimer);
+    destroyAudio();
+});
+
 window.onload = function () {
+    setScreenVisible(entryScreen, true);
+    setScreenVisible(transitionScreen, false);
+    setScreenVisible(celebrationScreen, false);
+    setScreenVisible(exitScreen, false);
     resizeCanvas();
     animate();
     tryStartAudio();

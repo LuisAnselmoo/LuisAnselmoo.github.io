@@ -12,7 +12,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="style.css">n
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
@@ -25,7 +25,7 @@
         class="audio-fab btn-ghost rounded-full px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm font-medium backdrop-blur-md"
         aria-label="Activar o desactivar sonido" title="Sonido">
         <span id="audio-icon" class="text-base leading-none">🔊</span>
-        <span id="audio-label" class="hidden sm:inline"></span><!-- Sonido  -->
+        <span id="audio-label" class="hidden sm:inline"></span>
     </button>
 
     <section id="entry-screen" class="screen">
@@ -94,7 +94,7 @@
                 <button id="cycle-message-btn" type="button"
                     class="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-amber-200/80 hover:text-amber-200 transition-colors px-3 py-1.5 rounded-full border border-amber-400/25 bg-amber-500/5">
                     <span>↻</span>
-                    <span id="message-counter">Mensaje 1 de 4</span>
+                    <span id="message-counter">Mensaje 1 de 7</span>
                 </button>
             </div>
 
@@ -107,11 +107,29 @@
                     class="btn-gold w-full sm:w-auto rounded-2xl px-6 py-3 text-xs sm:text-sm font-semibold uppercase tracking-wider">
                     Presiona para lanzar los fuegos artificiales
                 </button>
-                <button id="change-name-btn" type="button"
+                <button id="exit-btn" type="button"
                     class="btn-ghost w-full sm:w-auto rounded-2xl px-6 py-3 text-xs sm:text-sm font-medium tracking-wide">
-                    Cambiar nombre
+                    Salir
                 </button>
             </div>
+        </div>
+    </section>
+
+    <section id="exit-screen" class="screen hidden-screen pointer-events-none">
+        <div class="glass-panel rounded-3xl p-7 sm:p-10 w-full max-w-md text-center">
+            <p class="text-[11px] sm:text-xs uppercase tracking-[0.35em] text-amber-300/80 mb-3">
+                ✦ Sesión finalizada ✦
+            </p>
+            <h2 class="font-display text-3xl sm:text-4xl font-semibold gold-shimmer mb-3">
+                Hasta pronto
+            </h2>
+            <p class="font-serif-poetic text-lg sm:text-xl text-slate-200/85 mb-6">
+                El audio y la animación se detuvieron. Ya puedes cerrar esta pestaña.
+            </p>
+            <button id="reopen-btn" type="button"
+                class="btn-gold w-full rounded-2xl py-3 text-xs sm:text-sm font-semibold uppercase tracking-wider">
+                Volver a entrar
+            </button>
         </div>
     </section>
 
